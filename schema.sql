@@ -1,0 +1,7 @@
+﻿CREATE TABLE IF NOT EXISTS images (
+  name TEXT PRIMARY KEY,
+  alt_text TEXT NOT NULL,
+  content_type TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
