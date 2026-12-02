@@ -1,11 +1,41 @@
+﻿import { createRemoteJWKSet, jwtVerify } from "jose";
+
 export interface Env {
   IMAGES_BUCKET: R2Bucket;
   DB: D1Database;
   AI: Ai;
+  POLICY_AUD: string;
+  TEAM_DOMAIN: string;
 }
 
 const FALLBACK_ALT_TEXT = "Product image (description temporarily unavailable)";
 const VISION_MODEL = "@cf/meta/llama-3.2-11b-vision-instruct";
+
+let jwksCache: ReturnType<typeof createRemoteJWKSet> | null = null;
+
+async function verifyAccessJwt(request: Request, env: Env) {
+  const token = request.headers.get("Cf-Access-Jwt-Assertion");
+  if (!token) {
+    throw new Error("Missing Cf-Access-Jwt-Assertion header");
+  }
+
+  if (!jwksCache) {
+    jwksCache = createRemoteJWKSet(
+      new URL(`${env.TEAM_DOMAIN}/cdn-cgi/access/certs`)
+    );
+  }
+
+  const { payload } = await jwtVerify(token, jwksCache, {
+    issuer: env.TEAM_DOMAIN,
+    audience: env.POLICY_AUD,
+  });
+
+  return {
+    email: (payload.email as string) || "unknown",
+    sub: (payload.sub as string) || null,
+    verified: true,
+  };
+}
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
@@ -205,27 +235,22 @@ function extractText(result: unknown): string | null {
 }
 
 async function handleAdminAudit(request: Request, env: Env): Promise<Response> {
-  const accessEmail = request.headers.get("Cf-Access-Authenticated-User-Email");
-  const accessJwt = request.headers.get("Cf-Access-Jwt-Assertion");
-
-  let jwtClaims: Record<string, unknown> | null = null;
-  if (accessJwt) {
-    try {
-      const payloadBase64 = accessJwt.split(".");
-      const normalized = payloadBase64.replace(/-/g, "+").replace(/_/g, "/");
-      jwtClaims = JSON.parse(atob(normalized));
-    } catch {
-      jwtClaims = { error: "Unable to decode JWT payload" };
-    }
+  let identity: { email: string; sub: string | null; verified: boolean };
+  try {
+    identity = await verifyAccessJwt(request, env);
+  } catch (err) {
+    return Response.json(
+      {
+        error: "Unauthorized: Invalid or missing Cloudflare Access JWT",
+        detail: err instanceof Error ? err.message : "JWT verification failed",
+      },
+      { status: 403 }
+    );
   }
 
   const cf = request.cf;
   const session = {
-    identity: {
-      email: accessEmail || (jwtClaims?.email as string) || "unauthenticated / local-dev",
-      sub: (jwtClaims?.sub as string) || null,
-      jwt_present: Boolean(accessJwt),
-    },
+    identity,
     network: {
       ip: request.headers.get("CF-Connecting-IP") || "127.0.0.1",
       country: cf?.country || "Unknown",

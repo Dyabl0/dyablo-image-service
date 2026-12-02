@@ -3,6 +3,7 @@
   "name": "dyablo-image-service",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-27",
+  "workers_dev": false,
   "observability": {
     "enabled": true
   },
@@ -13,6 +14,10 @@
       "custom_domain": true
     }
   ],
+  "vars": {
+    "POLICY_AUD": "b6c3d9d28c232a7fbcc7d8e5fbeedf744e6656af4c3c2553bb2f1772193176b5",
+    "TEAM_DOMAIN": "https://dyablonski.cloudflareaccess.com"
+  },
   "d1_databases": [
     {
       "binding": "DB",

@@ -15,5 +15,8 @@
     "typescript": "^5.5.2",
     "vitest": "~5.0.3",
     "wrangler": "^4.169.1"
+  },
+  "dependencies": {
+    "jose": "^6.2.19"
   }
 }
