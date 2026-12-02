@@ -1,0 +1,7 @@
+﻿tunnel: 5bac6fe8-d5eb-4c23-b30a-abbd4206793c
+credentials-file: /etc/cloudflared/<TUNNEL_ID>.json
+
+ingress:
+  - hostname: tunnel.dyablo.tech
+    service: http://localhost:8080
+  - service: http_status:404
