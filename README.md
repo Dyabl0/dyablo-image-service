@@ -5,12 +5,13 @@ One-sentence pitch: **A zero-trust, serverless edge image and web delivery platf
 ## Repository Structure
 - /part1-connect — Origin server configuration and sanitized cloudflared tunnel config (	unnel.dyablo.tech & pp.dyablo.tech).
 - /part2-build — Cloudflare Worker (dyablo-image-service), wrangler.jsonc, package.json, and D1 schema.sql.
-- /report — Part 5 Customer Engineer Architecture Report (eport.md).
+- /report — Part 5 Customer Engineer Architecture Report (
+eport.md).
 
 ## Live URLs
 - **Proxied Origin (Full Strict TLS):** https://dyablo.tech
 - **Cloudflare Tunnel Origin & Protected Admin:** https://dyablo.tech / https://dyablo.tech/admin
-- **Serverless Image & AI Service:** https://dyablo.tech
+- **Serverless Image & AI Service:** https://images.dyablo.tech
 - **Protected Worker Audit Endpoint:** https://dyablo.tech
 
 ## How Reviewers Can Access Protected /admin Paths
