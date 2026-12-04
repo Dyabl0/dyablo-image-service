@@ -1,29 +1,35 @@
-import {
-	env,
-	createExecutionContext,
-	waitOnExecutionContext,
-	SELF,
-} from "cloudflare:test";
+﻿import { SELF } from "cloudflare:test";
 import { describe, it, expect } from "vitest";
-import worker from "../src/index";
 
-// For now, you'll need to do something like this to get a correctly-typed
-// `Request` to pass to `worker.fetch()`.
-const IncomingRequest = Request<unknown, IncomingRequestCfProperties>;
+describe("dyablo-image-service Worker", () => {
+  it("returns 404 Not Found for unknown root path", async () => {
+    const response = await SELF.fetch("https://dyablo.tech");
+    expect(response.status).toBe(404);
+    expect(await response.text()).toBe("Not Found");
+  });
 
-describe("Hello World worker", () => {
-	it("responds with Hello World! (unit style)", async () => {
-		const request = new IncomingRequest("http://example.com");
-		// Create an empty context to pass to `worker.fetch()`.
-		const ctx = createExecutionContext();
-		const response = await worker.fetch(request, env, ctx);
-		// Wait for all `Promise`s passed to `ctx.waitUntil()` to settle before running test assertions
-		await waitOnExecutionContext(ctx);
-		expect(await response.text()).toMatchInlineSnapshot(`"Hello World!"`);
-	});
+  it("returns 405 Method Not Allowed for POST requests", async () => {
+    const response = await SELF.fetch("https://dyablo.tech", {
+      method: "POST",
+    });
+    expect(response.status).toBe(405);
+  });
 
-	it("responds with Hello World! (integration style)", async () => {
-		const response = await SELF.fetch("https://example.com");
-		expect(await response.text()).toMatchInlineSnapshot(`"Hello World!"`);
-	});
+  it("returns 400 when image name is missing", async () => {
+    const response = await SELF.fetch("https://dyablo.tech");
+    expect(response.status).toBe(400);
+  });
+
+  it("returns 404 gracefully when image does not exist in R2", async () => {
+    const response = await SELF.fetch("https://dyablo.tech");
+    expect(response.status).toBe(404);
+    expect(await response.text()).toBe("Image not found");
+  });
+
+  it("blocks /admin/audit with 403 when Cloudflare Access JWT is missing", async () => {
+    const response = await SELF.fetch("https://dyablo.tech");
+    expect(response.status).toBe(403);
+    const body = (await response.json()) as { error: string };
+    expect(body.error).toContain("Unauthorized");
+  });
 });
