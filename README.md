@@ -1,35 +1,46 @@
-﻿# Larkspur Edge & Zero Trust Reference Architecture (dyablo.tech)
+﻿# Larkspur Edge Modernization & Zero Trust PoC (dyablo.tech)
 
-One-sentence pitch: **A zero-trust, serverless edge image and web delivery platform on Cloudflare that eliminates exposed origin ports and legacy VPNs while enriching product images with cached Workers AI alt-text.**
+A zero-trust edge architecture and AI-powered serverless image service built on Cloudflare Workers, R2, D1, Workers AI, Cloudflare Tunnel, WAF, and Cloudflare One.
 
-## Repository Structure
-- /part1-connect — Origin server configuration and sanitized cloudflared tunnel config (	tunnel.dyablo.tech & app.dyablo.tech).
-- /part2-build — Cloudflare Worker (dyablo-image-service), wrangler.jsonc, package.json, and D1 schema.sql.
-- /report — Part 5 Customer Engineer Architecture Report (
-eport.md).
+## Live Environment URLs
+* **Proxied Origin App (Full Strict TLS):** \app.dyablo.tech
+* **Protected Origin Admin:** \app.dyablo.tech/admin
+* **Cloudflare Tunnel Origin:** \tunnel.dyablo.tech
+* **Serverless AI Image Service:** \images.dyablo.tech/img/:name
+* **Protected Image Audit Endpoint:** \images.dyablo.tech/admin/audit
 
-## Live URLs
-- **Proxied Origin (Full Strict TLS):** https://app.dyablo.tech
-- **Cloudflare Tunnel Origin & Protected Admin:** https://app.dyablo.tech / https://app.dyablo.tech/admin
-- **Serverless Image & AI Service:** https://images.dyablo.tech
-- **Protected Worker Audit Endpoint:** https://tunnel.dyablo.tech
-
-## How Reviewers Can Access Protected /admin Paths
-1. Navigate to https://app.dyablo.tech or https://app.dyablo.tech/admin.
-2. On the Cloudflare Access login screen, enter your **@cloudflare.com** email address in the **Email** box and click **Send login code** (One-time PIN policy).
-3. Enter the 6-digit PIN sent to your inbox to authenticate and inspect the live session and D1 audit payload.
+## How Reviewers Can Access Protected /admin Endpoints
+Both \({p}app.dyablo.tech/admin and \){p}images.dyablo.tech/admin/audit are protected by **Cloudflare Access**:
+1. Navigate to either admin URL above.
+2. Select **One-time PIN** on the Cloudflare Access login screen.
+3. Enter any **@cloudflare.com** email address and submit the 6-digit code sent to your inbox.
 
 ## Running Locally
+
 ### Prerequisites
-- Node.js 20+ and npm
-- Cloudflare account with Wrangler authenticated (
+* Node.js (v20+) & npm
+* Cloudflare account with Wrangler CLI authenticated (
 px wrangler login)
 
-### Commands
-`ash
-cd part2-build
-npm install
-npx wrangler d1 execute image-metadata-db --local --file=./schema.sql
-npx wrangler dev
-`
-*(Note: No secret API keys are stored in the repository; POLICY_AUD and TEAM_DOMAIN are public identifiers configured in wrangler.jsonc, and R2/D1/AI access uses Wrangler bindings).*
+### Part 1: Origin Server (/part1-connect)
+1. Navigate to /part1-connect and start the origin server (listens locally on localhost behind cloudflared).
+2. To run the tunnel locally, supply your own tunnel credentials JSON outside the repository and run:
+   ``bash
+   cloudflared tunnel --config config.yml run
+   ``
+
+### Part 2: Cloudflare Worker Image Service (/part2-build)
+1. Install dependencies:
+   ``bash
+   cd part2-build
+   npm install
+   ``
+2. Initialize the local D1 SQLite database:
+   ``bash
+   npx wrangler d1 execute image-metadata-db --local --file=./schema.sql
+   ``
+3. Run the Worker locally:
+   ``bash
+   npx wrangler dev
+   ``
+   *(Note: When running locally via wrangler dev, Cf-Access-Jwt-Assertion headers are not injected by the Cloudflare edge unless supplied manually in test requests.)*
