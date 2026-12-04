@@ -6,7 +6,7 @@
 ---
 
 **1\. Architecture Overview**  
-Larkspur’s architecture consolidates public web delivery, serverless AI media processing, edge security, and private administrative access onto Cloudflare’s Connectivity Cloud—eliminating exposed origin firewall ports and legacy VPN infrastructure.  SEE Project Diagram.jpg in Report Folder for clearer picture.
+Larkspur’s architecture consolidates public web delivery, serverless AI media processing, edge security, and private administrative access onto Cloudflare’s Connectivity Cloud—eliminating exposed origin firewall ports and legacy VPN infrastructure.  ***** SEE Project Diagram.jpg in Report Folder for clearer picture. ****
 text  
 \====================================================================================================  
                                     CLOUDFLARE GLOBAL EDGE (330+ CITIES)  
