@@ -3,14 +3,14 @@
 A zero-trust edge architecture and AI-powered serverless image service built on Cloudflare Workers, R2, D1, Workers AI, Cloudflare Tunnel, WAF, and Cloudflare One.
 
 ## Live Environment URLs
-* **Proxied Origin App (Full Strict TLS):** \app.dyablo.tech
-* **Protected Origin Admin:** \app.dyablo.tech/admin
-* **Cloudflare Tunnel Origin:** \tunnel.dyablo.tech
-* **Serverless AI Image Service:** \images.dyablo.tech/img/:name
-* **Protected Image Audit Endpoint:** \images.dyablo.tech/admin/audit
+* **Proxied Origin App (Full Strict TLS):** https://app.dyablo.tech
+* **Protected Origin Admin:** https://app.dyablo.tech/admin
+* **Cloudflare Tunnel Origin:** https://tunnel.dyablo.tech
+* **Serverless AI Image Service:** https://images.dyablo.tech/img/:name
+* **Protected Image Audit Endpoint:** https://images.dyablo.tech/admin/audit
 
 ## How Reviewers Can Access Protected /admin Endpoints
-Both \({p}app.dyablo.tech/admin and \){p}images.dyablo.tech/admin/audit are protected by **Cloudflare Access**:
+Both https://app.dyablo.tech/admin and https://images.dyablo.tech/admin/audit are protected by **Cloudflare Access**:
 1. Navigate to either admin URL above.
 2. Select **One-time PIN** on the Cloudflare Access login screen.
 3. Enter any **@cloudflare.com** email address and submit the 6-digit code sent to your inbox.
